@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>Picture Quiz – แบบทดสอบคำศัพท์ทางการแพทย์</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #e0f2ff 0, #c7d2fe 45%, #a5b4fc 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #0f172a;
+    }
+
+    .hidden { display: none !important; }
+
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.15);
+      width: 100%;
+      max-width: 480px;
+      padding: 22px 22px 24px;
+    }
+
+    /* -------- หน้าแรก Auth -------- */
+
+    .welcome-header {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .logo-pill {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.5);
+      color: #f9fafb;
+      font-size: 26px;
+    }
+
+    .welcome-title {
+      font-size: clamp(1.6rem, 4vw, 2rem);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .welcome-subtitle {
+      margin-top: 4px;
+      font-size: 0.95rem;
+      color: #64748b;
+    }
+
+    .welcome-body {
+      margin-top: 8px;
+      font-size: 0.92rem;
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    .auth-tabs {
+      margin-top: 16px;
+      display: flex;
+      gap: 6px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      padding: 4px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      font-size: 0.9rem;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 600;
+      color: #64748b;
+      transition: 0.12s ease;
+    }
+
+    .auth-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 6px 16px rgba(148, 163, 184, 0.5);
+    }
+
+    .auth-title {
+      margin-top: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .auth-subtitle {
+      margin-top: 2px;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .auth-form {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 2px;
+    }
+
+    .text-input {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid #cbd5f5;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border 0.12s ease, box-shadow 0.12s ease;
+      background: #f8fafc;
+    }
+
+    .text-input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.5);
+      background: #ffffff;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, opacity 0.12s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #0ea5e9, #6366f1);
+      color: #f9fafb;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.6);
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 36px rgba(37, 99, 235, 0.7);
+    }
+
+    .auth-error {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: #b91c1c;
+    }
+
+    .auth-success {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: #15803d;
+    }
+
+    .small-label {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    /* ตารางผู้ใช้ */
+    .users-table-wrapper {
+      margin-top: 10px;
+      max-height: 180px;
+      overflow-y: auto;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 0.8rem;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      white-space: nowrap;
+    }
+    thead { background: #e5e7eb; position: sticky; top: 0; }
+    tbody tr:nth-child(even) { background: #f1f5f9; }
+
+    /* -------- หน้าเกม Quiz -------- */
+
+    .quiz-app {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.15);
+      max-width: 420px;
+      width: 100%;
+      padding: 20px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-header {
+      text-align: center;
+    }
+
+    .quiz-title {
+      font-size: clamp(1.4rem, 4vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #0f172a;
+    }
+
+    .quiz-subtitle {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    .welcome-user {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: #6b7280;
+    }
+
+    .progress-bar {
+      margin-top: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #6366f1);
+      transition: width 0.25s ease;
+    }
+
+    .question-number {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .quiz-image-wrapper {
+      margin-top: 8px;
+      background: #f1f5f9; /* แก้สีผิด #f1f59 */
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      min-height: 120px;
+    }
+
+    .quiz-image-wrapper img {
+      max-width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    .question-text {
+      margin-top: 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #0f172a;
+      text-align: center;
+    }
+
+    .options {
+      margin-top: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      background: #eef2ff;
+      color: #1e293b;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .option-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #e0e7ff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #4338ca;
+      flex-shrink: 0;
+    }
+
+    .option-text { flex: 1; }
+
+    .option-btn:hover:not(.disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(129, 140, 248, 0.35);
+      background: #e0f2fe;
+    }
+
+    .option-btn.correct {
+      background: #bbf7d0;
+      color: #166534;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .option-btn.disabled {
+      cursor: default;
+      opacity: 0.9;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      min-height: 40px;
+      border-radius: 16px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback.hidden { display: none !important; }
+
+    .feedback-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .feedback.correct {
+      background: #ecfdf3;
+      color: #166534;
+    }
+
+    .feedback.wrong {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .controls {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .score-text {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .nav-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      background: linear-gradient(90deg, #0ea5e9, #6366f1);
+      color: #f9fafb;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.1s ease;
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.5);
+      white-space: nowrap;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.6);
+    }
+
+    .nav-btn span.icon {
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- หน้าแรก: Register + Login -->
+<div id="authPage" class="card">
+  <div class="welcome-header">
+    <div class="logo-pill">⚕️</div>
+    <div>
+      <div class="welcome-title">เกมคำศัพท์เครื่องมือแพทย์</div>
+      <div class="welcome-subtitle">Picture Quiz – แบบทดสอบคำศัพท์ทางการแพทย์</div>
+    </div>
+  </div>
+
+  <p class="welcome-body">
+    ผู้เล่นทุกคนต้อง <strong>สมัครสมาชิกด้วยรหัสนักศึกษา</strong> ถึงจะสามารถเข้าเล่นเกมได้<strong></strong>
+  </p>
+
+  <div class="auth-tabs">
+    <button id="tabLogin" class="auth-tab active" onclick="switchTab('login')">เข้าสู่ระบบ</button>
+    <button id="tabRegister" class="auth-tab" onclick="switchTab('register')">สมัครสมาชิก</button>
+  </div>
+
+  <!-- Login Form -->
+  <div id="loginPane">
+    <div class="auth-title">เข้าสู่ระบบ</div>
+    <div class="auth-subtitle">กรอกรหัสนักศึกษาและอีเมลที่เคยสมัครไว้ เพื่อเข้าเล่นเกม</div>
+
+    <form class="auth-form" onsubmit="handleLogin(event)">
+      <div>
+        <div class="field-label">รหัสนักศึกษา</div>
+        <input id="loginStudentId" class="text-input" required>
+      </div>
+      <div>
+        <div class="field-label">อีเมล</div>
+        <input id="loginEmail" class="text-input" type="email" required>
+      </div>
+      <button type="submit" class="btn btn-primary">เข้าสู่ระบบและไปหน้าเกม</button>
+    </form>
+    <div id="loginMessage" class="auth-error"></div>
+  </div>
+
+  <!-- Register Form -->
+  <div id="registerPane" class="hidden">
+    <div class="auth-title">สมัครสมาชิก</div>
+    <div class="auth-subtitle">กรอกข้อมูลให้ครบถ้วน แล้วระบบจะพาไปหน้าเกมอัตโนมัติ</div>
+
+    <form class="auth-form" onsubmit="handleRegister(event)">
+      <div>
+        <div class="field-label">รหัสนักศึกษา</div>
+        <input id="regStudentId" class="text-input" required>
+      </div>
+      <div>
+        <div class="field-label">ชื่อ – นามสกุล</div>
+        <input id="regFullName" class="text-input" required>
+      </div>
+      <div>
+        <div class="field-label">อีเมล</div>
+        <input id="regEmail" class="text-input" type="email" required>
+      </div>
+      <button type="submit" class="btn btn-primary">สมัครสมาชิกและไปหน้าเกม</button>
+    </form>
+    <div id="registerMessage" class="auth-error"></div>
+    <div id="registerSuccess" class="auth-success"></div>
+  </div>
+
+  <div class="small-label">รายชื่อผู้เข้าใช้งาน</div>
+  <div class="users-table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>รหัส</th>
+          <th>ชื่อ – นามสกุล</th>
+          <th>อีเมล</th>
+        </tr>
+      </thead>
+      <tbody id="usersTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- หน้าเกม: Quiz -->
+<div id="quizPage" class="quiz-app hidden">
+  <header class="quiz-header">
+    <div class="quiz-title">Picture Quiz</div>
+    <div class="quiz-subtitle">แบบทดสอบคำศัพท์เครื่องมือทางการแพทย์</div>
+    <div id="quizWelcomeUser" class="welcome-user"></div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="question-number" id="questionNumber"></div>
+  </header>
+
+  <main>
+    <div class="quiz-image-wrapper">
+      <img id="questionImage" src="" alt="Medical tool image">
+    </div>
+
+    <div class="question-text" id="questionText"></div>
+
+    <div class="options" id="optionsContainer"></div>
+
+    <div class="feedback hidden" id="feedbackBox">
+      <span class="feedback-icon" id="feedbackIcon">✔</span>
+      <span id="feedbackText">Feedback text</span>
+    </div>
+  </main>
+
+  <footer class="controls">
+    <div class="score-text" id="scoreText">คะแนน: 0 / 10</div>
+    <div class="nav-group">
+      <button class="nav-btn hidden" id="restartBtn" type="button">
+        <span>เริ่มใหม่</span>
+        <span class="icon">↻</span>
+      </button>
+      <button class="nav-btn" id="nextBtn" type="button" disabled>
+        <span id="nextBtnLabel">ข้อถัดไป</span>
+        <span class="icon">➜</span>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<script>
+  /* ---------- Database ด้วย localStorage ---------- */
+  const USERS_KEY = "medicalQuizUsers";
+  const CURRENT_KEY = "medicalQuizCurrentUser";
+  const PROGRESS_PREFIX = "medicalQuizProgress_";
+
+  function getUsers() {
+    const raw = localStorage.getItem(USERS_KEY);
+    if (!raw) return [];
+    try { return JSON.parse(raw) || []; } catch { return []; }
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  }
+
+  function setCurrentUser(user) {
+    localStorage.setItem(CURRENT_KEY, JSON.stringify(user));
+  }
+
+  function getCurrentUser() {
+    const raw = localStorage.getItem(CURRENT_KEY);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch { return null; }
+  }
+
+  function getProgressKeyFor(user) {
+    if (!user) return null;
+    return PROGRESS_PREFIX + user.studentId;
+  }
+
+  function renderUserTable() {
+    const tbody = document.getElementById("usersTableBody");
+    const users = getUsers();
+    tbody.innerHTML = "";
+    users.forEach((u, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td>${u.studentId}</td>
+        <td>${u.fullName}</td>
+        <td>${u.email}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* ---------- สลับแท็บ Login / Register ---------- */
+  function switchTab(tab) {
+    const loginPane = document.getElementById("loginPane");
+    const registerPane = document.getElementById("registerPane");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+
+    if (tab === "login") {
+      loginPane.classList.remove("hidden");
+      registerPane.classList.add("hidden");
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+    } else {
+      loginPane.classList.add("hidden");
+      registerPane.classList.remove("hidden");
+      tabLogin.classList.remove("active");
+      tabRegister.classList.add("active");
+    }
+  }
+
+  /* ---------- Quiz Elements ---------- */
+
+  const questionImage = document.getElementById("questionImage");
+  const questionText = document.getElementById("questionText");
+  const optionsContainer = document.getElementById("optionsContainer");
+  const feedbackBox = document.getElementById("feedbackBox");
+  const feedbackText = document.getElementById("feedbackText");
+  const feedbackIcon = document.getElementById("feedbackIcon");
+  const questionNumber = document.getElementById("questionNumber");
+  const progressFill = document.getElementById("progressFill");
+  const scoreText = document.getElementById("scoreText");
+  const nextBtn = document.getElementById("nextBtn");
+  const nextBtnLabel = document.getElementById("nextBtnLabel");
+  const restartBtn = document.getElementById("restartBtn");
+  const quizWelcomeUser = document.getElementById("quizWelcomeUser");
+
+  // ถ้ารูปโหลดไม่ได้ ให้ซ่อนไว้
+  questionImage.addEventListener("error", () => {
+    questionImage.style.display = "none";
+  });
+
+  const questions = [
+    // เครื่องมือ
+    {
+      image: "image/Stethoscope.png",
+      alt: "Stethoscope",
+      question: "ตัวอย่างในภาพนี้คือเครื่องมืออะไร?",
+      choices: ["Surgical Drapes", "Nebulizer", "Stethoscope", "Scalpel"],
+      correctAnswer: "Stethoscope"
+    },
+    {
+      image: "image/Sphygmomanometer.jpg",
+      alt: "Sphygmomanometer",
+      question: "ตัวอย่างในภาพนี้คือเครื่องมืออะไร?",
+      choices: ["Speculum", "Catheter", "Otoscope", "Sphygmomanometer"],
+      correctAnswer: "Sphygmomanometer"
+    },
+    {
+      image: "image/Thermometer.jpg",
+      alt: "Thermometer",
+      question: "ตัวอย่างในภาพนี้คือเครื่องมืออะไร?",
+      choices: ["Thermometer", "Laryngoscope", "CT Scanner", "Gurney"],
+      correctAnswer: "Thermometer"
+    },
+    {
+      image: "image/Syringe.jpg",
+      alt: "Syringe",
+      question: "ตัวอย่างในภาพนี้คือเครื่องมืออะไร?",
+      choices: ["Syringe", "Kidney Tray", "BP Cuff", "Sharps Box"],
+      correctAnswer: "Syringe"
+    },
+    {
+      image: "image/Forceps.jpg",
+      alt: "Forceps",
+      question: "ตัวอย่างในภาพนี้คือเครื่องมืออะไร?",
+      choices: ["Laryngoscope", "Infusion Pump", "Surgical Scissors", "Forceps"],
+      correctAnswer: "Forceps"
+    },
+    {
+      image: "image/Scalpel.jpg",
+      alt: "Scalpel",
+      question: "ตัวอย่างในภาพนี้คือเครื่องมืออะไร?",
+      choices: ["Gurney", "X-ray Machine", "Scalpel", "Ventilator"],
+      correctAnswer: "Scalpel"
+    },
+    {
+      image: "image/Otoscope.jpg",
+      alt: "Otoscope",
+      question: "ตัวอย่างในภาพนี้คือเครื่องมืออะไร?",
+      choices: ["Otoscope", "Endoscope", "Urine Bag", "Face Shield"],
+      correctAnswer: "Otoscope"
+    },
+    {
+      image: "image/Nebulizer.jpg",
+      alt: "Nebulizer",
+      question: "ตัวอย่างในภาพนี้คือเครื่องมืออะไร?",
+      choices: ["Pulse Oximeter", "Nebulizer", "Defibrillator", "Laryngoscope"],
+      correctAnswer: "Nebulizer"
+    },
+    {
+      image: "image/Tongue-depressor.jpg",
+      alt: "Tongue Depressor",
+      question: "ตัวอย่างในภาพนี้คือเครื่องมืออะไร?",
+      choices: ["Sharps Box", "Kidney Tray", "Autoclave", "Tongue Depressor"],
+      correctAnswer: "Tongue Depressor"
+    },
+    {
+      image: "image/Surgical-mask.jpg",
+      alt: "Surgical Mask",
+      question: "ตัวอย่างในภาพนี้คือเครื่องมืออะไร?",
+      choices: ["Urine Bag", "Gloves", "Surgical Mask", "Ventilator"],
+      correctAnswer: "Surgical Mask"
+    },
+    // โรค
+    {
+      image: "image/R1.jpg",
+      alt: "Surgical Mask",
+      question: "ตัวอย่างในภาพนี้คือโรคอะไร?",
+      choices: ["หอบหืด", "ปอดบวม", "หัวใจวาย", "ตับอักเสบ"],
+      correctAnswer: "ปอดบวม"
+    },
+    {
+      image: "image/R2.jpg",
+      alt: "Surgical Mask",
+      question: "ตัวอย่างในภาพนี้คือโรคอะไร?",
+      choices: ["กระเพาะอาหารอักเสบ", "ไตวาย", "ลำไส้อุดตัน", "นิ่วในถุงน้ำดี"],
+      correctAnswer: "กระเพาะอาหารอักเสบ"
+    },
+    {
+      image: "image/R3.jpg",
+      alt: "Surgical Mask",
+      question: "ตัวอย่างในภาพนี้คือโรคอะไร?",
+      choices: ["ความดันโลหิตสูง", "ความดันโลหิตต่ำ", "หัวใจเต้นผิดจังหวะ", "เส้นเลือดในสมองตีบ"],
+      correctAnswer: "ความดันโลหิตสูง"
+    },
+    {
+      image: "image/R4.jpg",
+      alt: "Surgical Mask",
+      question: "ตัวอย่างในภาพนี้คือโรคอะไร?",
+      choices: ["ธัยรอยด์ต่ำ", "เบาหวาน", "หลอดลมอักเสบ", "ไตติดเชื้อ"],
+      correctAnswer: "เบาหวาน"
+    },
+    {
+      image: "image/R5.jpg",
+      alt: "Surgical Mask",
+      question: "ตัวอย่างในภาพนี้คือโรคอะไร?",
+      choices: ["หวัด", "ไข้เลือดออก", "วัณโรค", "ปอดแฟบ"],
+      correctAnswer: "วัณโรค"
+    },
+    {
+      image: "image/R6.jpg",
+      alt: "Surgical Mask",
+      question: "ตัวอย่างในภาพนี้คือโรคอะไร?",
+      choices: ["ตับอ่อนอักเสบ", "ไส้ติ่งอักเสบ", "ถุงน้ำดีอักเสบ", "ต่อมน้ำเหลืองอักเสบ"],
+      correctAnswer: "ไส้ติ่งอักเสบ"
+    },
+    {
+      image: "image/R7.jpg",
+      alt: "Surgical Mask",
+      question: "ตัวอย่างในภาพนี้คือโรคอะไร?",
+      choices: ["ตับอักเสบ", "ไตอักเสบ", "หลอดลมตีบ", "ลำไส้อุดตัน"],
+      correctAnswer: "ตับอักเสบ"
+    },
+    {
+      image: "image/R8.jpg",
+      alt: "Surgical Mask",
+      question: "ตัวอย่างในภาพนี้คือโรคอะไร?",
+      choices: ["หัวใจล้มเหลว", "เส้นเลือดสมองแตก/ตีบ", "ลมชัก", "ภาวะช็อก"],
+      correctAnswer: "เส้นเลือดสมองแตก/ตีบ"
+    },
+    {
+      image: "image/R9.jpg",
+      alt: "Surgical Mask",
+      question: "ตัวอย่างในภาพนี้คือโรคอะไร?",
+      choices: ["โรคข้ออักเสบ", "โรคปอดอุดกั้นเรื้อรัง", "กระดูกพรุน", "ภาวะซีด"],
+      correctAnswer: "โรคปอดอุดกั้นเรื้อรัง"
+    },
+    {
+      image: "image/R10.jpg",
+      alt: "Surgical Mask",
+      question: "ตัวอย่างในภาพนี้คือโรคอะไร?",
+      choices: ["ไข้หวัดใหญ่", "เลือดจาง", "ไตวาย", "ต้อกระจก"],
+      correctAnswer: "เลือดจาง"
+    },
+    // ทิวสีเจาะเลือด
+    {
+      image: "image/T1.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["น้ำตาลในเลือด", "CBC (Complete Blood Count)", "การแข็งตัวของเลือด (PT, PTT)", "เคมีเลือดทั่วไป"],
+      correctAnswer: "CBC (Complete Blood Count)"
+    },
+    {
+      image: "image/T2.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["EDTA – ตรวจ CBC", "Sodium citrate 3.2% – ตรวจ Coagulation", "Heparin – ตรวจ electrolyte", "NaF – ตรวจน้ำตาล"],
+      correctAnswer: "Sodium citrate 3.2% – ตรวจ Coagulation"
+    },
+    {
+      image: "image/T3.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["Coagulation test", "Serum chemistry", "ESR", "Glucose"],
+      correctAnswer: "Serum chemistry"
+    },
+    {
+      image: "image/T4.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["สีม่วง", "สีแดง", "สีดำ", "สีเทา"],
+      correctAnswer: "สีดำ"
+    },
+    {
+      image: "image/T5.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["สีเทา", "สีแดง", "สีฟ้า", "สีเขียว"],
+      correctAnswer: "สีเทา"
+    },
+    {
+      image: "image/T6.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["Coagulation", "Serum chemistry", "CBC", "ESR"],
+      correctAnswer: "Serum chemistry"
+    },
+    {
+      image: "image/T7.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["Electrolytes", "Platelet count", "Coagulation", "Glucose"],
+      correctAnswer: "Electrolytes"
+    },
+    {
+      image: "image/T8.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["K2EDTA", "Sodium citrate 3.8%", "Sodium fluoride", "Heparin"],
+      correctAnswer: "Sodium citrate 3.8%"
+    },
+    {
+      image: "image/T9.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["CBC", "Electrolytes", "Glucose", "Hormones"],
+      correctAnswer: "Glucose"
+    },
+    {
+      image: "image/T10.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["สีฟ้า", "สีม่วง", "สีดำ", "สีเขียว"],
+      correctAnswer: "สีฟ้า"
+    },
+    // การจัดท่า
+    {
+      image: "image/P1.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ท่า Semi-Fowler's (30-45 องศา)", "ท่า High-Fowler's (60-90 องศา)", "ท่านอนหงาย (Supine Position)", "ท่านอนคว่ำ (Prone Position)"],
+      correctAnswer: "ท่า High-Fowler's (60-90 องศา)"
+    },
+    {
+      image: "image/P2.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ทำให้ปอดขยายตัวได้ดีขึ้น", "เพิ่มการไหลเวียนของเลือดกลับสู่หัวใจและสมอง", "ช่วยลดความดันโลหิตสูง", "ลดความดันในกะโหลกศีรษะ"],
+      correctAnswer: "เพิ่มการไหลเวียนของเลือดกลับสู่หัวใจและสมอง"
+    },
+    {
+      image: "image/P3.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ท่า Prone (นอนคว่ำ)", "ท่า Lithotomy (นอนชันเข่าแล้วยกขาขึ้น)", "ท่า Sims' Position (ท่านอนตะแคงซ้ายกึ่งคว่ำ)", "ท่านอนหงาย (Supine)"],
+      correctAnswer: "ท่า Sims' Position (ท่านอนตะแคงซ้ายกึ่งคว่ำ)"
+    },
+    {
+      image: "image/P4.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ป้องกันการเกิดแผลกดทับ", "ใช้สำหรับการตรวจหรือทำหัตถการบริเวณช่องท้องและอวัยวะสืบพันธุ์ภายนอก", "เพื่อบรรเทาอาการปวดหลังอย่างรุนแรง", "ช่วยในการระบายเสมหะออกจากปอด"],
+      correctAnswer: "ใช้สำหรับการตรวจหรือทำหัตถการบริเวณช่องท้องและอวัยวะสืบพันธุ์ภายนอก"
+    },
+    {
+      image: "image/P5.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["อนุญาตให้ผู้ป่วยพลิกตัวได้เองเมื่อรู้สึกไม่สบาย", "จัดท่า High-Fowler's โดยทันทีเพื่อส่งเสริมการหายใจ", "เปลี่ยนท่าโดยใช้ผ้าปูเตียงดึงผู้ป่วยไปด้านข้าง (Log-rolling)", "ท่านอนหงาย (Supine) โดยไม่ใช้หมอนรองศีรษะเลย"],
+      correctAnswer: "เปลี่ยนท่าโดยใช้ผ้าปูเตียงดึงผู้ป่วยไปด้านข้าง (Log-rolling) เพื่อรักษากระดูกสันหลังให้อยู่ในแนวตรง"
+    },
+    {
+      image: "image/P6.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ภาวะเท้าตก (Foot Drop) เนื่องจากแรงกดทับที่เส้นประสาทบริเวณน่อง", "ปอดอักเสบจากการสำลัก (Aspiration Pneumonia)", "ความดันโลหิตสูงขึ้นทันที", "แผลกดทับบริเวณกระดูกก้นกบ"],
+      correctAnswer: "ภาวะเท้าตก (Foot Drop) เนื่องจากแรงกดทับที่เส้นประสาทบริเวณน่อง"
+    },
+    {
+      image: "image/P7.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["จัดในท่า Trendelenburg เพื่อเพิ่มการไหลเวียนเลือด", "จัดท่า Prone เพื่อช่วยลดแรงกดในศีรษะ", "จัดท่า Low-Fowler's (15-30 องศา)", "จัดศีรษะให้สูง 90 องศา เพื่อให้เลือดไหลลงสู่ส่วนล่างของร่างกายมากที่สุด"],
+      correctAnswer: "จัดท่า Low-Fowler's (15-30 องศา)"
+    },
+    {
+      image: "image/P8.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["เพิ่มความสบายให้ผู้ป่วย", "กระตุ้นการทำงานของระบบขับถ่าย", "เร่งกระบวนการรักษาบาดแผลอื่น ๆ", "ป้องกันการเกิดแผลกดทับ (Pressure Ulcer)"],
+      correctAnswer: "ป้องกันการเกิดแผลกดทับ (Pressure Ulcer)"
+    },
+    {
+      image: "image/P9.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ท่า Prone", "ท่า Modified Trendelenburg (ยกปลายเท้าขึ้น 15-30 องศา โดยลำตัวราบ)", "ท่า Reverse Trendelenburg", "ท่า Semi-Fowler's"],
+      correctAnswer: "ท่า Modified Trendelenburg (ยกปลายเท้าขึ้น 15-30 องศา โดยลำตัวราบ)"
+    },
+    {
+      image: "image/P10.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ท่า High-Fowler's", "ท่า Lithotomy Position", "ท่า Sims' Position", "ท่า Lateral Position"],
+      correctAnswer: "ท่า Lithotomy Position"
+    },
+    // คำสั่งแพทย์ที่พบบ่อย
+    {
+      image: "image/O1.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ตรวจการทำงานของไต", "ตรวจเลือดอย่างสมบูรณ์", "ตรวจระดับน้ำตาล", "ตรวจไขมัน"],
+      correctAnswer: "ตรวจเลือดอย่างสมบูรณ์"
+    },
+    {
+      image: "image/O2.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["การตรวจปัสสาวะ", "การตรวจคลื่นหัวใจ", "การตรวจแก๊สในเลือดแดง", "การตรวจเอนไซม์ตับ"],
+      correctAnswer: "การตรวจแก๊สในเลือดแดง"
+    },
+    {
+      image: "image/O3.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["น้ำตาลเฉพาะหลังกินข้าว", "ตรวจน้ำตาลตอนงดอาหาร", "ตรวจไขมัน", "ตรวจฮอร์โมน"],
+      correctAnswer: "ตรวจน้ำตาลตอนงดอาหาร"
+    },
+    {
+      image: "image/O4.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["คลื่นสมอง", "คลื่นหัวใจ", "ลำไส้", "กล้ามเนื้อ"],
+      correctAnswer: "คลื่นหัวใจ"
+    },
+    {
+      image: "image/O5.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ปอดและทรวงอก", "ช่องท้อง", "กระดูกเชิงกราน", "ระบบประสาท"],
+      correctAnswer: "ปอดและทรวงอก"
+    },
+    {
+      image: "image/O6.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ภาพตัดขวางร่างกาย", "ตรวจตา", "ตรวจหู", "ตรวจเฉพาะหัวใจ"],
+      correctAnswer: "ภาพตัดขวางร่างกาย"
+    },
+    {
+      image: "image/O7.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["รับประทานอาหารอ่อน", "งดน้ำและอาหารทางปาก", "รับประทานเฉพาะน้ำ", "งดอาหารมัน"],
+      correctAnswer: "งดน้ำและอาหารทางปาก"
+    },
+    {
+      image: "image/O8.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["สัญญาณชีพ", "อาการนำ", "ยากู้ชีพ", "ประวัติการแพ้ยา"],
+      correctAnswer: "สัญญาณชีพ"
+    },
+    {
+      image: "image/O9.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ตรวจเลือด", "ตรวจคลื่นหัวใจ", "ตรวจร่างกาย", "ตรวจปัสสาวะ"],
+      correctAnswer: "ตรวจร่างกาย"
+    },
+    {
+      image: "image/O10.jpg",
+      alt: "Surgical Mask",
+      question: "?",
+      choices: ["ทางปาก", "ทางกล้ามเนื้อ", "ทางหลอดเลือดดำ", "ทางจมูก"],
+      correctAnswer: "ทางหลอดเลือดดำ"
+    }
+  ];
+
+  let currentIndex = 0;
+  let score = 0;
+  let hasAnswered = false;
+  let quizInitialized = false;
+  let quizFinished = false;
+  let currentUser = null;
+
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function getCurrentProgressKey() {
+    if (!currentUser) return null;
+    return getProgressKeyFor(currentUser);
+  }
+
+  function saveProgress() {
+    if (!currentUser) return;
+    const key = getCurrentProgressKey();
+    if (!key) return;
+    const data = {
+      currentIndex,
+      score,
+      quizFinished
+    };
+    localStorage.setItem(key, JSON.stringify(data));
+  }
+
+  function loadProgress() {
+    if (!currentUser) return;
+    const key = getCurrentProgressKey();
+    const raw = localStorage.getItem(key);
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      if (typeof data.currentIndex === "number") {
+        currentIndex = Math.min(Math.max(data.currentIndex, 0), questions.length - 1);
+      }
+      if (typeof data.score === "number") {
+        score = Math.min(Math.max(data.score, 0), questions.length);
+      }
+      quizFinished = !!data.quizFinished;
+    } catch {
+      // ignore parse error
+    }
+  }
+
+  function updateScoreText() {
+    scoreText.textContent = `คะแนน: ${score} / ${questions.length}`;
+  }
+
+  function updateProgressBar() {
+    const progress = quizFinished
+      ? 100
+      : (currentIndex / questions.length) * 100;
+    progressFill.style.width = `${progress}%`;
+  }
+
+  function renderQuestion() {
+    const q = questions[currentIndex];
+
+    quizFinished = false;
+    hasAnswered = false;
+    nextBtn.disabled = true;
+    restartBtn.classList.add("hidden");
+    restartBtn.disabled = true;
+
+    questionImage.style.display = "block";
+    questionImage.src = q.image;
+    questionImage.alt = q.alt;
+
+    questionText.textContent = q.question;
+    questionNumber.textContent = `ข้อที่ ${currentIndex + 1} จาก ${questions.length}`;
+
+    updateProgressBar();
+    updateScoreText();
+
+    optionsContainer.innerHTML = "";
+    feedbackBox.classList.add("hidden");
+    feedbackBox.classList.remove("correct", "wrong");
+
+    const labels = ["A", "B", "C", "D"];
+    const choicesShuffled = shuffleArray([...q.choices]);
+
+    choicesShuffled.forEach((choice, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn";
+      btn.dataset.correct = (choice === q.correctAnswer) ? "true" : "false";
+
+      const labelSpan = document.createElement("span");
+      labelSpan.className = "option-label";
+      labelSpan.textContent = labels[index];
+
+      const textSpan = document.createElement("span");
+      textSpan.className = "option-text";
+      textSpan.textContent = choice;
+
+      btn.appendChild(labelSpan);
+      btn.appendChild(textSpan);
+
+      btn.addEventListener("click", () => handleAnswer(btn));
+      optionsContainer.appendChild(btn);
+    });
+
+    if (currentIndex === questions.length - 1) {
+      nextBtnLabel.textContent = "ดูคะแนนรวม";
+    } else {
+      nextBtnLabel.textContent = "ข้อถัดไป";
+    }
+  }
+
+  function handleAnswer(clickedBtn) {
+    if (hasAnswered || quizFinished) return;
+    hasAnswered = true;
+
+    const optionButtons = optionsContainer.querySelectorAll(".option-btn");
+
+    optionButtons.forEach((btn) => {
+      btn.classList.add("disabled");
+      if (btn.dataset.correct === "true") {
+        btn.classList.add("correct");
+      }
+    });
+
+    if (clickedBtn.dataset.correct === "true") {
+      score++;
+      feedbackBox.classList.remove("hidden");
+      feedbackBox.classList.add("correct");
+      feedbackIcon.textContent = "✅";
+      feedbackText.textContent = "ตอบถูกต้อง! เก่งมาก 🎉";
+    } else {
+      clickedBtn.classList.add("wrong");
+      feedbackBox.classList.remove("hidden");
+      feedbackBox.classList.add("wrong");
+
+      // หาคำตอบที่ถูกต้องเพื่อแสดงใน feedback
+      const q = questions[currentIndex];
+      const correctText = q.correctAnswer;
+      const correctBtn = Array.from(optionButtons).find(
+        (btn) => btn.dataset.correct === "true"
+      );
+      const labelSpan = correctBtn?.querySelector(".option-label");
+      const labelText = labelSpan ? labelSpan.textContent : "";
+      feedbackIcon.textContent = "❌";
+      feedbackText.textContent = `ตอบผิดค่ะ เฉลยข้อที่ถูกคือข้อ ${labelText} : ${correctText}`;
+    }
+
+    updateScoreText();
+    saveProgress();
+    nextBtn.disabled = false;
+  }
+
+  function showFinalScreen() {
+    // 1. ตั้งค่า URL ของ Google Apps Script
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbwEF4-rd6eiENtN4Wk0T_vgm7EF5CJ9ng9I6vn2TbbKrutZhj3_-Z6BAKYyQrtvyzpScw/exec'; 
+    
+    // 2. เตรียมข้อมูลที่จะส่ง
+    const dataToSend = {
+      studentId: currentUser.studentId,
+      fullName: currentUser.fullName,
+      email: currentUser.email,
+      score: score
+    };
+
+    // 3. ส่งข้อมูลไปที่ Google Sheets (Excel ออนไลน์)
+    fetch(scriptURL, {
+      method: 'POST',
+      mode: 'no-cors', 
+      cache: 'no-cache',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dataToSend)
+    })
+    .then(response => console.log('Data sent successfully!'))
+    .catch(error => console.error('Error sending data:', error));
+
+    // 4. จัดการหน้าจอแสดงผลเมื่อจบเกม
+    quizFinished = true;
+    questionImage.src = "";
+    questionImage.alt = "";
+    questionImage.style.display = "none";
+
+    questionText.textContent = "คุณทำแบบทดสอบครบแล้ว!";
+    optionsContainer.innerHTML = "";
+
+    feedbackBox.classList.remove("hidden");
+    feedbackBox.classList.remove("wrong");
+    feedbackBox.classList.add("correct");
+    feedbackIcon.textContent = "🎓";
+feedbackText.textContent = `คะแนนรวมของคุณคือ ${score} จาก ${questions.length} ข้อ`;
+
+    questionNumber.textContent = "จบแบบทดสอบ";
+    nextBtn.disabled = true;
+    nextBtnLabel.textContent = "เสร็จสิ้น";
+
+    updateProgressBar();
+
+    restartBtn.classList.remove("hidden");
+    restartBtn.disabled = false;
+
+    // บันทึกความคืบหน้าครั้งสุดท้าย
+    saveProgress();
+}
+
+  function handleRestart() {
+    currentIndex = 0;
+    score = 0;
+    quizFinished = false;
+    hasAnswered = false;
+    renderQuestion();
+    saveProgress();
+  }
+
+  function handleNext() {
+    if (quizFinished) return;
+
+    if (currentIndex < questions.length - 1) {
+      currentIndex++;
+      renderQuestion(); 
+      saveProgress();
+    } else {
+      showFinalScreen();
+    }
+  }
+
+  function handleRestart() {
+    currentIndex = 0;
+    score = 0;
+    quizFinished = false;
+    hasAnswered = false;
+    renderQuestion();
+    saveProgress();
+  }
+
+  function initQuizEvents() {
+    if (quizInitialized) return;
+
+    nextBtn.addEventListener("click", handleNext);
+    restartBtn.addEventListener("click", handleRestart);
+
+    quizInitialized = true;
+  }
+
+  /* ---------- ไปหน้าเกมหลังสมัคร/ล็อกอิน ---------- */
+
+  function goToQuiz(user) {
+    currentUser = user;
+    setCurrentUser(user);
+    quizWelcomeUser.textContent = `ยินดีต้อนรับ ${user.fullName} (รหัส ${user.studentId})`;  
+
+    document.getElementById("authPage").classList.add("hidden");
+    document.getElementById("quizPage").classList.remove("hidden");
+
+    initQuizEvents();
+
+    // โหลดความคืบหน้าของผู้ใช้คนนี้
+    currentIndex = 0;
+    score = 0;
+    quizFinished = false;
+    hasAnswered = false;
+
+    loadProgress();
+
+    if (quizFinished) {
+      updateScoreText();
+      showFinalScreen();
+    } else {
+      renderQuestion();
+    }
+  }
+
+/* ---------- Register ---------- */
+  function handleRegister(e) {
+    e.preventDefault();
+    const studentId = document.getElementById("regStudentId").value.trim();
+    const fullName = document.getElementById("regFullName").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+
+    const msgErr = document.getElementById("registerMessage");
+    const msgOk = document.getElementById("registerSuccess");
+    msgErr.textContent = "";
+    msgOk.textContent = "";
+
+    if (!studentId || !fullName || !email) {
+      msgErr.textContent = "กรุณากรอกข้อมูลให้ครบทุกช่อง";
+      return;
+    }
+
+    const users = getUsers();
+    const existed = users.find(u => u.studentId === studentId);
+    if (existed) {
+      msgErr.textContent = "รหัสนักศึกษานี้มีในระบบแล้ว กรุณาใช้เมนูเข้าสู่ระบบ";
+      return;
+    }
+
+    const user = { studentId, fullName, email };
+    users.push(user);
+    saveUsers(users);
+    renderUserTable();
+
+    // สมัครเสร็จ → ไปหน้าเกมเลย
+    goToQuiz(user);
+  }
+
+  /* ---------- Login ---------- */
+  function handleLogin(e) {
+    e.preventDefault();
+    const studentId = document.getElementById("loginStudentId").value.trim();
+    const email = document.getElementById("loginEmail").value.trim();
+    const msg = document.getElementById("loginMessage");
+    msg.textContent = "";
+
+    const users = getUsers();
+    const user = users.find(u => u.studentId === studentId && u.email === email);
+    if (!user) {
+      msg.textContent = "ไม่พบข้อมูลผู้ใช้ กรุณาตรวจสอบอีกครั้ง หรือสมัครสมาชิกใหม่";
+      return;
+    }
+
+    goToQuiz(user);
+  }
+
+  // โหลดตารางผู้สมัครตอนเริ่มต้น + ถ้ามี currentUser อยู่แล้ว เสนอให้เล่นต่อ
+  renderUserTable();
+
+  const lastUser = getCurrentUser();
+  if (lastUser) {
+    // ถ้าอยากให้เด้งเข้าเกมอัตโนมัติให้ปลดคอมเมนต์นี้
+    // goToQuiz(lastUser);
+  }
+</script>
+
+</body>
+</html>
